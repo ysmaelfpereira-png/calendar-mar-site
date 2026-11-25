@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Calendário do MAR</title>
+    <link rel="icon" type="image/icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div style="display:flex;align-items:center;gap:12px;">
+                 <img src="img/logobranco.png" alt="Logo Calendário do Mar" style="height: 40px;">
+                <h1>Calendário do MAR</h1>
+                 <div class="year-nav" id="yearNav">
+                    <button id="prevYearBtn" aria-label="Ano anterior" class="year-nav-number">
+                        <span id="prevYearDisplay"></span>
+                    </button>
+                    <div class="year-display" id="displayYear"></div>
+                    <button id="nextYearBtn" aria-label="Próximo ano" class="year-nav-number">
+                        <span id="nextYearDisplay"></span>
+                    </button>
+                </div>  
+            </div> 
+       
+            <div class="header-buttons">
+                <div class="desktop-buttons">
+
+    <button class="header-btn" id="schedulesBtn" title="Escalas salvas">
+        <span>📋</span> Escalas
+    </button>
+
+    <button class="header-btn" id="generateScaleBtn">
+        <span>⚙️</span> Gerar Escala
+    </button>
+
+    <button class="calendar-action-btn" id="saveCalendarBtn">
+        <span>💾</span> Salvar
+    </button>
+
+    <button class="calendar-action-btn" id="clearMarksBtn">
+        <span>🗑️</span> Limpar
+    </button>
+
+</div>
+
+            </div>
+            <div class="save-menu" id="schedulesMenu">
+                <button id="saveCurrentSchedule">
+                    <span>➕</span> Salvar escala atual
+                </button>
+                <div id="savedSchedulesList"></div>
+            </div>
+        </div>
+    </header>
+    <!-- Notas na pagina de mÊs -->
+    <div class="notes-modal" id="notesModal">
+        <div class="notes-modal-content">
+            <div class="notes-modal-header">
+                <h3 class="notes-modal-title" id="notesModalTitle">Notas do Dia</h3>
+                <button class="notes-modal-close" id="notesModalClose">&times;</button>
+            </div>
+            <textarea class="notes-modal-textarea" id="notesModalTextarea" placeholder="Digite suas notas para este dia..."></textarea>
+            <div class="notes-modal-actions">
+                <button class="header-btn" id="notesModalSave">
+                    <span>💾</span> Salvar
+                </button>
+                <button class="header-btn" style="background: #666;" id="notesModalCancel">
+                    <span>❌</span> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- PAgina principal -->
+    <div class="main-wrapper" id="mainPage">
+        <!-- Menu lateral -->
+        <aside class="ad-sidebar">
+            <div class="counter-sidebar">
+                <h3>Contador de Dias</h3>
+                <div class="counter-display" id="counterDisplay">
+                    <div class="counter-item">
+                        <span>Trabalho:</span>
+                        <span class="counter-value" id="workCount">0</span>
+                    </div>
+                    <div class="counter-item">
+                        <span>Folga:</span>
+                        <span class="counter-value" id="offCount">0</span>
+                    </div>
+                    <div class="counter-item">
+                        <span>Extra:</span>
+                        <span class="counter-value" id="extraCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ad-container">
+                <h3>Instruções Básicas</h3>
+                <div style="font-size: 0.85rem; line-height: 1.4;">
+                    <p>• <strong>Clique nos dias</strong> para alternar entre Trabalho → Folga → Extra</p>
+                    <p>• <strong>Clique no nome do mês</strong> para visualização em tela cheia</p>
+                    <p>• <strong>Clique na área de notas</strong> para adicionar observações</p>
+                    <p>• Use o botão <strong>Gerar Escala</strong> para criar escalas automaticamente</p>
+                    <p>• <strong>Salve suas escalas</strong> para reutilizá-las posteriormente</p>
+                </div>
+            </div>
+
+            <div class="ad-container">
+                <h3>Anúncio</h3>
+                <div class="ad-placeholder large">
+                    Espaço para anúncio<br>(300x250)
+                </div>
+            </div>
+
+            <div class="ad-container">
+                <h3>Patrocinador</h3>
+                <div class="ad-placeholder small">
+                    Anúncio Patrocinado<br>(250x125)
+                </div>
+            </div>
+        </aside>
+        <!-- Calendário principal -->
+        <div class="wrap" id="app">
+            <div class="overlay" id="overlay"></div>
+
+            <aside class="sidebar" id="sidebar">
+                <h2>Gerar Escala</h2>
+
+                <label for="workDays">Dias de trabalho</label>
+                <input id="workDays" type="number" min="1" max="60" value="28">
+
+                <label for="offDays">Dias de folga</label>
+                <input id="offDays" type="number" min="1" max="30" value="28">
+
+                <label for="startDate">Data do início</label>
+                <input id="startDate" type="date">
+
+                <button id="btnGenerate">Gerar Escala</button>
+            </aside>
+
+            <main class="main-content" id="mainContent">
+                <!-- <div class="year-nav">
+                    <button id="prevYearBtn" aria-label="Ano anterior" class="year-nav-number">
+                        <span id="prevYearDisplay"></span>
+                    </button>
+                    <div class="year-display" id="displayYear"></div>
+                    <button id="nextYearBtn" aria-label="Próximo ano" class="year-nav-number">
+                        <span id="nextYearDisplay"></span>
+                    </button>
+                </div>  -->
+
+                <div class="calendars" id="calendars"></div>
+
+ 
+
+                <div class="calendar-footer">
+                    <div class="legend">
+                        <div class="row"><span class="color-box" style="background:var(--work-bg)"></span> Trabalho</div>
+                        <div class="row"><span class="color-box" style="background:var(--off-bg)"></span> Folga</div>
+                        <div class="row"><span class="color-box" style="background:var(--extra-bg)"></span> Extra</div>
+                        <div class="row">
+                            <span style="display:inline-block;width:20px;height:20px;position:relative;">
+                                <span style="position:absolute;top:3px;right:3px;width:6px;height:6px;background:#ef4444;border-radius:50%;"></span>
+                            </span>
+                            Feriado
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+<!-- Pagina Para Salvar -->
+    <div class="save-page" id="savePage">
+        <div class="save-header">
+            <h1 class="save-title" id="savePageTitle">Calendário 2024</h1>
+            <h2 class="save-subtitle" id="savePageSubtitle"></h2>
+        </div>
+        
+
+       
+        <div class="save-calendars" id="saveCalendars">
+            <!-- Calendários serão renderizados aqui via JavaScript -->
+        </div>
+
+        <div class="save-footer">
+            www.calendarmar.com.br
+        </div>
+               <div class="save-actions">
+            <button class="save-action-btn" id="backFromSavePage"> 
+                <span>⬅️</span> Voltar
+            </button> 
+            <button class="save-action-btn" id="savePageAsPdf">
+                <span>📄</span> Salvar como PDF
+            </button>
+            <button class="save-action-btn" id="savePageAsImage">
+                <span>🖼️</span> Salvar como Imagem
+            </button>
+        </div>
+    </div>
+<!-- Pagina do Mes -->
+    <div class="month-page" id="monthPage">
+        <div class="month-header">
+            <h1 class="month-title">
+                <button class="month-nav-btn" id="prevMonthBtn">⬅️</button>
+                <span id="monthTitleText">Janeiro 2024</span>
+                <button class="month-nav-btn" id="nextMonthBtn">➡️</button>
+            </h1>
+        </div>
+
+        <div class="large-month" id="largeMonthContainer"></div>
+        
+        <div class="month-actions">
+            <button class="month-action-btn" id="backToCalendar">
+                <span>⬅️</span> Voltar ao Calendário
+            </button>
+            <button class="month-action-btn" id="saveMonthPdf">
+                <span>📄</span> Salvar Mês em PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="bottom-menu" id="bottomMenu">
+        <div class="bottom-menu-content" id="bottomMenuContent">
+            <!-- Os botões serão preenchidos dinamicamente via JavaScript -->
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+
