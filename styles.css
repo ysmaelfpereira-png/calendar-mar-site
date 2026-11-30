@@ -470,20 +470,21 @@ header h1 {
 }
 
 .calendar-action-btn {
-    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    background: var(--blue--light);
     color: white;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
-    padding: 12px 20px;
+    padding: 10px 16px;
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 600;
-    display: flex;
+    display: flex
+;
     align-items: center;
     gap: 6px;
-    min-width: 140px;
-    justify-content: center;
+    transition: all 0.3s ease;
 }
+
 
 /* Botão de escala para mobile */
 .mobile-scale-btn {
@@ -1878,5 +1879,33 @@ header h1 {
     #saveCalendarBtn,
     #clearMarksBtn {
         display: none !important;
+    }
+}
+
+/* Ajustes para o Calendário MAR como aplicativo PWA */
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Respeita a Dynamic Island e as áreas seguras do iPhone */
+@supports (padding: env(safe-area-inset-top)) {
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    header {
+        top: 0;
+    }
+
+    .bottom-menu {
+        padding-bottom: env(safe-area-inset-bottom);
     }
 }

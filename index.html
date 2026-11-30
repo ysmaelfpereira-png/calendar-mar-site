@@ -1,12 +1,39 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
     <title>Calendário do MAR</title>
-    <link rel="icon" type="image/icon" href="img/favicon.ico">
-    <link rel="stylesheet" href="styles.css">
+
+    <meta name="description"
+          content="Calendário e controle de escalas marítimas.">
+
+    <meta name="theme-color" content="#0f4c81">
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Ícones -->
+    <link rel="icon" href="/img/favicon.ico">
+    <link rel="apple-touch-icon"
+          href="/img/apple-touch-icon.png">
+
+    <!-- Configuração Apple -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title"
+          content="Calendário MAR">
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/styles.css">
+
+    <!-- Bibliotecas existentes -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
@@ -227,7 +254,20 @@
         </div>
     </div>
     
-    <script src="script.js"></script>
+   <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+            .then(registration => {
+                console.log("Calendário MAR PWA instalado:",
+                    registration.scope);
+            })
+            .catch(error => {
+                console.error("Erro ao registrar PWA:", error);
+            });
+    });
+}
+</script>
 </body>
 </html>
 
